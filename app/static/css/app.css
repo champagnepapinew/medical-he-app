@@ -19,6 +19,8 @@
   top: 0;
   z-index: 10;
   backdrop-filter: blur(8px);
+  box-shadow: 0 1px 0 rgba(226,232,240,.9);
+  background: rgba(255,255,255,.92);
 }
 
 .topbar-inner{
@@ -28,9 +30,10 @@
 }
 
 .topbar-title{
-  font-size: 1rem;
+  font-size: 1.02rem;
   font-weight: 600;
   color: var(--text);
+  letter-spacing: -.01em;
 }
 
 .sidebar-shell{
@@ -56,6 +59,8 @@
   font-size: 0.95rem;
   border: 1px solid transparent;
   transition: all .15s ease;
+  padding-top: .72rem !important;
+  padding-bottom: .72rem !important;
 }
 
 .nav-inactive{ color: var(--muted); }
@@ -83,7 +88,12 @@
 .card-soft{
   border: 1px solid var(--border);
   border-radius: 16px;
-  box-shadow: 0 4px 14px rgba(15,23,42,.04);
+  box-shadow: 0 6px 18px rgba(15,23,42,.045);
+}
+
+.page-head{
+  max-width: 56rem;
+  margin-bottom: 1.5rem;
 }
 
 .stat-card{
@@ -126,8 +136,8 @@
   gap: 6px;
   padding: 6px 10px;
   border-radius: 999px;
-  background: #eef4fb;
-  color: #284255;
+  background: #f3f7fb;
+  color: #40586c;
   font-size: 12px;
   font-weight: 600;
 }
@@ -183,6 +193,53 @@
   background: #fafcff;
 }
 
+.section-note{
+  max-width: 44rem;
+}
+
+.action-card{
+  height: 100%;
+  padding: 18px;
+  border: 1px solid #e5ebf2;
+  border-radius: 14px;
+  background: #fafcff;
+}
+
+.action-card-primary{
+  background: #f6fbff;
+  border-color: #d7e6f3;
+}
+
+.action-button{
+  min-height: 46px;
+  font-weight: 600;
+}
+
+.form-control,
+.form-select{
+  border-radius: 12px;
+  border-color: #d7e2ec;
+  min-height: 44px;
+  background: #fff;
+}
+
+.form-control:focus,
+.form-select:focus{
+  border-color: #8ebee6;
+  box-shadow: 0 0 0 0.2rem rgba(18,120,200,.12);
+}
+
+.table > :not(caption) > * > *{
+  padding-top: 0.85rem;
+  padding-bottom: 0.85rem;
+}
+
+.table thead th{
+  background: #f8fafc;
+  border-bottom-color: #e6edf5;
+  font-weight: 600;
+}
+
 .result-badges{
   display: flex;
   flex-wrap: wrap;
@@ -192,17 +249,17 @@
 .result-panel{
   padding: 14px 16px;
   border-radius: 16px;
-  background: #f7fbff;
+  background: #f8fbff;
   border: 1px solid #dce9f4;
 }
 
 .result-panel-focus{
   padding: 18px 20px;
-  background: #f3f9ff;
+  background: #f5faff;
 }
 
 .result-value{
-  font-size: 2.2rem;
+  font-size: 2.05rem;
   line-height: 1.1;
   font-weight: 700;
   color: #0b4a72;

@@ -2,7 +2,7 @@
 {% block content %}
   <div class="page-head mb-4">
     <h1 class="h4 fw-semibold mb-1">Pacjenci</h1>
-    <div class="text-muted small">Rejestr pacjentow wykorzystywany do przypisywania pomiarow i dalszych agregacji.</div>
+    <div class="text-muted small">Rejestr pacjentow wykorzystywany w scenariuszu demonstracyjnym.</div>
   </div>
 
   {% if error %}
@@ -15,7 +15,7 @@
 
   <div class="row g-3 align-items-start">
     <div class="col-12 col-xl-4">
-      <div class="card card-soft bg-white p-3 p-lg-4">
+      <div class="card card-soft bg-white p-3 p-lg-4 form-panel">
         <h2 class="h5 fw-semibold mb-3">Dodaj pacjenta</h2>
 
         <form class="row g-3" method="post" action="/patients">
@@ -28,7 +28,7 @@
             <input class="form-control" name="note" placeholder="Np. pacjent demonstracyjny">
           </div>
           <div class="col-12 d-grid">
-            <button class="btn btn-medical" type="submit">Dodaj pacjenta</button>
+            <button class="btn btn-medical action-button" type="submit">Dodaj pacjenta</button>
           </div>
         </form>
       </div>

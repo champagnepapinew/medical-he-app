@@ -2,7 +2,7 @@
 {% block content %}
   <div class="page-head mb-4">
     <h1 class="h4 fw-semibold mb-1">Pomiary</h1>
-    <div class="text-muted small">Wartosc jest wprowadzana w formularzu, a przed zapisem szyfrowana i przechowywana w bazie jako ciphertext.</div>
+    <div class="text-muted small">Pomiar jest szyfrowany przed zapisem i przechowywany jako ciphertext.</div>
   </div>
 
   {% if error %}
@@ -15,7 +15,7 @@
 
   <div class="row g-3 align-items-start mb-3">
     <div class="col-12 col-xl-6">
-      <div class="card card-soft bg-white p-3 p-lg-4 h-100">
+      <div class="card card-soft bg-white p-3 p-lg-4 h-100 form-panel">
         <h2 class="h5 fw-semibold mb-3">Dodaj pomiar</h2>
         <div class="d-flex flex-wrap gap-2 mb-3">
           <span class="status-chip {{ 'status-ok' if key_status.public_exists else 'status-missing' }}">
@@ -26,7 +26,7 @@
           </span>
         </div>
         <div class="text-muted small mb-3">
-          W tej wersji demonstracyjnej aplikacja szyfruje wprowadzona wartosc automatycznie przed zapisem do bazy.
+          W tej wersji demonstracyjnej aplikacja szyfruje wartosc automatycznie przed zapisem do bazy.
         </div>
 
         <form class="row g-3" method="post" action="/measurements">
@@ -60,7 +60,7 @@
           </div>
 
           <div class="col-12 d-grid">
-            <button class="btn btn-medical" type="submit">Zapisz pomiar</button>
+            <button class="btn btn-medical action-button" type="submit">Zapisz pomiar</button>
           </div>
         </form>
       </div>
@@ -69,7 +69,7 @@
     <div class="col-12 col-xl-6">
       <div class="card card-soft bg-white p-3 p-lg-4 h-100">
         <div class="fw-semibold mb-2">Jak dziala zapis pomiaru</div>
-        <div class="text-muted small mb-3">Ten ekran pokazuje przejscie od wartosci jawnej do ciphertext przechowywanego w bazie.</div>
+        <div class="text-muted small mb-3">Ten ekran pokazuje przejscie od wartosci jawnej do ciphertext.</div>
 
         <div class="info-stack">
           <div class="info-card">

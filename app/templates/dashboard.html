@@ -2,13 +2,13 @@
 {% block content %}
   <div class="page-head mb-4">
     <h1 class="h4 fw-semibold mb-1">Panel glowny</h1>
-    <div class="text-muted small">Przeglad stanu aplikacji i danych demonstracyjnych.</div>
+    <div class="text-muted small">Przeglad danych i gotowosci aplikacji.</div>
   </div>
 
   <div class="card card-soft bg-white p-4 mb-4">
     <div class="row g-3 align-items-center">
       <div class="col-12 col-xl-8">
-        <h2 class="h5 fw-semibold mb-2">Aplikacja demonstracyjna do przetwarzania danych medycznych z wykorzystaniem szyfrowania homomorficznego</h2>
+        <h2 class="h5 fw-semibold mb-2">Aplikacja demonstracyjna do bezpiecznego przetwarzania danych medycznych</h2>
         <div class="text-muted small mb-0">
           System pokazuje rejestr pacjentow, zapis pomiarow w postaci ciphertext oraz agregacje wykonywane bezposrednio na danych zaszyfrowanych.
         </div>
@@ -68,7 +68,7 @@
             <li class="mb-2">{{ e }}</li>
           {% endfor %}
         </ul>
-        <div class="fw-semibold small mt-4 mb-2">Szybki start</div>
+        <div class="fw-semibold small mt-4 mb-2">Najwazniejsze komendy</div>
         <div class="command-grid">
           {% for cmd in quickstart %}
             <code class="command-pill">{{ cmd }}</code>

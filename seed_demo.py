@@ -1,7 +1,8 @@
 import argparse
-from datetime import datetime, timedelta
 import sys
+from datetime import datetime, timedelta
 from pathlib import Path
+
 
 ROOT_DIR = Path(__file__).resolve().parent
 if str(ROOT_DIR) not in sys.path:
@@ -53,7 +54,7 @@ def seed_demo(reset: bool) -> None:
             db.commit()
 
         if db.query(Patient).count() > 0:
-            print("Baza nie jest pusta. Użyj --reset, jeśli chcesz nadpisać dane demo.")
+            print("Baza nie jest pusta. Uzyj --reset, jesli chcesz nadpisac dane demo.")
             return
 
         now = datetime.utcnow()
@@ -75,7 +76,7 @@ def seed_demo(reset: bool) -> None:
                     db.add(measurement)
 
         db.commit()
-        print("Dane demo zostały zapisane do bazy.")
+        print("Dane demo zostaly zapisane do bazy.")
         print(f"Pacjenci: {db.query(Patient).count()}")
         print(f"Pomiary: {db.query(Measurement).count()}")
     finally:
@@ -87,7 +88,7 @@ def main() -> None:
     parser.add_argument(
         "--reset",
         action="store_true",
-        help="Wyczyść istniejące rekordy i wstaw pełny zestaw danych demo.",
+        help="Wyczysc istniejace rekordy i wstaw pelny zestaw danych demo.",
     )
     args = parser.parse_args()
     seed_demo(reset=args.reset)

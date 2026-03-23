@@ -16,7 +16,7 @@ from app.he_server import add_ciphertexts
 from project_paths import PUBLIC_CTX_PATH, resolve_secret_context_path, using_legacy_secret_path
 
 
-app = FastAPI(title="Medical HE App")
+app = FastAPI(title="Aplikacja HE dla danych medycznych")
 
 app.mount("/static", StaticFiles(directory="app/static"), name="static")
 templates = Jinja2Templates(directory="app/templates")
@@ -58,11 +58,11 @@ templates.env.filters["kind_label"] = kind_label
 
 
 NAV: list[dict[str, str]] = [
-    {"href": "/", "label": "Dashboard"},
+    {"href": "/", "label": "Panel glowny"},
     {"href": "/patients", "label": "Pacjenci"},
     {"href": "/measurements", "label": "Pomiary"},
-    {"href": "/he", "label": "Agregacje (HE)"},
-    {"href": "/benchmark", "label": "Benchmark"},
+    {"href": "/he", "label": "Agregacje HE"},
+    {"href": "/benchmark", "label": "Wydajnosc"},
 ]
 
 
@@ -71,7 +71,7 @@ def common_context(request: Request, active: str) -> dict[str, Any]:
         "request": request,
         "nav": NAV,
         "active": active,
-        "app_name": "Medical HE App",
+        "app_name": "Aplikacja HE dla danych medycznych",
         "error": None,
         "success": None,
     }
@@ -134,7 +134,7 @@ def build_dashboard_events(db: Session) -> list[str]:
         )
 
     if Path("benchmark_summary.csv").exists():
-        events.append("Dostepne sa wyniki benchmarku HE vs plaintext.")
+        events.append("Dostepne sa wyniki porownania wydajnosci HE i plaintext.")
 
     if not events:
         events.append("Brak danych startowych. Dodaj pacjentow i pomiary, aby rozpoczac demo.")
@@ -144,10 +144,10 @@ def build_dashboard_events(db: Session) -> list[str]:
 
 def dashboard_quickstart() -> list[str]:
     return [
-        "python client/client.py keygen",
-        "python seed_demo.py --reset",
-        "python run_benchmark_reps.py",
-        "uvicorn app.main:app --reload",
+        ".\\.venv\\Scripts\\python.exe client\\client.py keygen",
+        ".\\.venv\\Scripts\\python.exe seed_demo.py --reset",
+        ".\\.venv\\Scripts\\python.exe run_benchmark_reps.py",
+        ".\\.venv\\Scripts\\python.exe -m uvicorn app.main:app --reload",
     ]
 
 
@@ -334,7 +334,7 @@ def benchmark(request: Request):
 
     ctx["bench"] = bench
     ctx["benchmark_overview"] = benchmark_overview(bench)
-    ctx["benchmark_command"] = "python run_benchmark_reps.py"
+    ctx["benchmark_command"] = ".\\.venv\\Scripts\\python.exe run_benchmark_reps.py"
     if not bench:
         ctx["error"] = "Brak wynikow benchmarku. Uruchom najpierw skrypt benchmarku."
 
