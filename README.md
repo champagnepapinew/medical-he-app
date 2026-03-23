@@ -62,31 +62,31 @@ pip install -r requirements.txt
 4. Wygeneruj klucze:
 
 ```powershell
-python client\client.py keygen
+.\.venv\Scripts\python.exe client\client.py keygen
 ```
 
 5. Wstaw dane demonstracyjne:
 
 ```powershell
-python seed_demo.py --reset
+.\.venv\Scripts\python.exe seed_demo.py --reset
 ```
 
 6. Opcjonalnie uruchom benchmark:
 
 ```powershell
-python run_benchmark_reps.py
+.\.venv\Scripts\python.exe run_benchmark_reps.py
 ```
 
 7. Uruchom aplikacje:
 
 ```powershell
-uvicorn app.main:app --reload
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload
 ```
 
 ## Test dymny
 
 ```powershell
-python smoke_test.py
+.\.venv\Scripts\python.exe smoke_test.py
 ```
 
 ## Architektura demo a architektura docelowa
@@ -117,10 +117,10 @@ Aplikacja zachowuje zgodnosc wsteczna ze starszym ukladem, ale preferowany jest 
 1. `py -3.11 -m venv .venv`
 2. `.\.venv\Scripts\Activate.ps1`
 3. `pip install -r requirements.txt`
-4. `python client\client.py keygen`
-5. `python seed_demo.py --reset`
-6. `python run_benchmark_reps.py`
-7. `uvicorn app.main:app --reload`
+4. `.\.venv\Scripts\python.exe client\client.py keygen`
+5. `.\.venv\Scripts\python.exe seed_demo.py --reset`
+6. `.\.venv\Scripts\python.exe run_benchmark_reps.py`
+7. `.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload`
 
 ## Wynik weryfikacji
 

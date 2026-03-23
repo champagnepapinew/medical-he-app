@@ -1,9 +1,8 @@
 {% extends "base.html" %}
 {% block content %}
-
-  <div class="mb-3">
-    <h1 class="h5 fw-semibold mb-1">Pomiary</h1>
-    <div class="text-muted small">Lekarz wpisuje zwykłą liczbę, a aplikacja szyfruje ją automatycznie przed zapisem.</div>
+  <div class="page-head mb-4">
+    <h1 class="h4 fw-semibold mb-1">Pomiary</h1>
+    <div class="text-muted small">Wartosc jest wprowadzana w formularzu, a przed zapisem szyfrowana i przechowywana w bazie jako ciphertext.</div>
   </div>
 
   {% if error %}
@@ -14,74 +13,99 @@
     <div class="alert alert-success py-2" role="alert">{{ success }}</div>
   {% endif %}
 
-  <div class="card card-soft bg-white p-3 mb-3">
-    <div class="fw-semibold mb-2">Przygotowanie demo</div>
-    <div class="alert alert-warning py-2 small" role="alert">
-      Tryb demonstracyjny: formularz przyjmuje liczbe jawna, a aplikacja szyfruje ja przed zapisem. W wariancie docelowym szyfrowanie powinno byc wykonane po stronie klienta.
+  <div class="row g-3 align-items-start mb-3">
+    <div class="col-12 col-xl-6">
+      <div class="card card-soft bg-white p-3 p-lg-4 h-100">
+        <h2 class="h5 fw-semibold mb-3">Dodaj pomiar</h2>
+        <div class="d-flex flex-wrap gap-2 mb-3">
+          <span class="status-chip {{ 'status-ok' if key_status.public_exists else 'status-missing' }}">
+            Publiczny kontekst: {{ "OK" if key_status.public_exists else "BRAK" }}
+          </span>
+          <span class="status-chip {{ 'status-ok' if key_status.secret_exists else 'status-missing' }}">
+            Klucz prywatny: {{ "OK" if key_status.secret_exists else "BRAK" }}
+          </span>
+        </div>
+        <div class="text-muted small mb-3">
+          W tej wersji demonstracyjnej aplikacja szyfruje wprowadzona wartosc automatycznie przed zapisem do bazy.
+        </div>
+
+        <form class="row g-3" method="post" action="/measurements">
+          <div class="col-12">
+            <label class="form-label small text-muted mb-1">Pacjent</label>
+            <select class="form-select" name="patient_id" required>
+              <option value="" selected disabled>Wybierz pacjenta</option>
+              {% for p in patients %}
+                <option value="{{ p.id }}">#{{ p.id }} - {{ p.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="col-12 col-md-6">
+            <label class="form-label small text-muted mb-1">Typ pomiaru</label>
+            <select class="form-select" name="kind" required>
+              {% for kind_value, kind_name in measurement_kinds.items() %}
+                <option value="{{ kind_value }}">{{ kind_name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="col-12 col-md-6">
+            <label class="form-label small text-muted mb-1">Wartosc</label>
+            <input class="form-control" type="number" step="0.01" name="value" required placeholder="Np. 98.5">
+          </div>
+
+          <div class="col-12">
+            <label class="form-label small text-muted mb-1">Data pomiaru</label>
+            <input class="form-control" type="datetime-local" name="taken_at">
+          </div>
+
+          <div class="col-12 d-grid">
+            <button class="btn btn-medical" type="submit">Zapisz pomiar</button>
+          </div>
+        </form>
+      </div>
     </div>
-    <div class="small text-muted">
-      Publiczny kontekst:
-      <span class="fw-semibold">{{ "OK" if key_status.public_exists else "BRAK" }}</span>
-      •
-      Klucz prywatny klienta:
-      <span class="fw-semibold">{{ "OK" if key_status.secret_exists else "BRAK" }}</span>
-    </div>
-    <div class="small text-muted mt-2">W trybie demo liczba jest szyfrowana automatycznie po stronie aplikacji.</div>
-    <div class="small text-muted mt-2">Najwygodniejszy start do prezentacji:</div>
-    <div class="d-flex flex-column gap-2 mt-2">
-      <code class="command-pill">python client/client.py keygen</code>
-      <code class="command-pill">python seed_demo.py --reset</code>
+
+    <div class="col-12 col-xl-6">
+      <div class="card card-soft bg-white p-3 p-lg-4 h-100">
+        <div class="fw-semibold mb-2">Jak dziala zapis pomiaru</div>
+        <div class="text-muted small mb-3">Ten ekran pokazuje przejscie od wartosci jawnej do ciphertext przechowywanego w bazie.</div>
+
+        <div class="info-stack">
+          <div class="info-card">
+            <div class="fw-semibold small mb-1">1. Wprowadzenie wartosci</div>
+            <div class="text-muted small">Uzytkownik wpisuje pomiar medyczny w formularzu.</div>
+          </div>
+          <div class="info-card">
+            <div class="fw-semibold small mb-1">2. Szyfrowanie</div>
+            <div class="text-muted small">Aplikacja szyfruje liczbe przed zapisem.</div>
+          </div>
+          <div class="info-card">
+            <div class="fw-semibold small mb-1">3. Zapis do bazy</div>
+            <div class="text-muted small">W tabeli pomiarow przechowywany jest ciphertext zamiast plaintext.</div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
-  <!-- Formularz w osobnej karcie (nie rozwala układu) -->
-  <div class="card card-soft bg-white p-3 mb-3">
-    <form class="row g-2 align-items-end" method="post" action="/measurements">
-      <div class="col-12 col-md-4">
-        <label class="form-label small text-muted mb-1">Pacjent</label>
-        <select class="form-select form-select-sm" name="patient_id" required>
-          <option value="" selected disabled>Wybierz pacjenta</option>
-          {% for p in patients %}
-            <option value="{{ p.id }}">#{{ p.id }} • {{ p.name }}</option>
-          {% endfor %}
-        </select>
+  <div class="card card-soft bg-white p-3 p-lg-4">
+    <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-2 mb-3">
+      <div>
+        <div class="fw-semibold">Ostatnie pomiary</div>
+        <div class="text-muted small">Liczba widocznych rekordow: {{ measurements|length }}</div>
       </div>
+      <div class="text-muted small">W bazie przechowywany jest ciphertext.</div>
+    </div>
 
-      <div class="col-12 col-md-3">
-        <label class="form-label small text-muted mb-1">Typ</label>
-        <select class="form-select form-select-sm" name="kind" required>
-          {% for kind_value, kind_name in measurement_kinds.items() %}
-            <option value="{{ kind_value }}">{{ kind_name }}</option>
-          {% endfor %}
-        </select>
-      </div>
-
-      <div class="col-12 col-md-3">
-        <label class="form-label small text-muted mb-1">Wartość</label>
-        <input class="form-control form-control-sm" type="number" step="0.01" name="value" required placeholder="Np. 98.5">
-      </div>
-
-      <div class="col-12 col-md-2">
-        <label class="form-label small text-muted mb-1">Data</label>
-        <input class="form-control form-control-sm" type="datetime-local" name="taken_at">
-      </div>
-
-      <div class="col-12 col-md-1 d-grid">
-        <button class="btn btn-medical btn-sm" type="submit">Dodaj</button>
-      </div>
-    </form>
-  </div>
-
-  <!-- Tabela -->
-  <div class="card card-soft bg-white p-3">
     <div class="table-responsive">
       <table class="table align-middle mb-0">
         <thead>
           <tr class="text-muted small">
-            <th style="width:90px;">Pacjent</th>
-            <th style="width:210px;">Pacjent</th>
+            <th style="width:90px;">ID</th>
+            <th style="width:220px;">Pacjent</th>
             <th style="width:180px;">Typ</th>
-            <th>Wartość (ciphertext)</th>
+            <th>Ciphertext</th>
             <th style="width:220px;">Data</th>
           </tr>
         </thead>
@@ -91,26 +115,17 @@
               <td class="text-muted">#{{ m.patient_id }}</td>
               <td class="fw-semibold">{{ m.patient.name if m.patient else "Nieznany pacjent" }}</td>
               <td class="fw-semibold">{{ m.kind|kind_label }}</td>
-              <!-- ciphertext jest długi, więc łamiemy + ograniczamy wysokość -->
-              <td class="text-muted font-monospace" style="max-width: 520px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                {{ m.value|cipher_preview }}
-              </td>
+              <td class="text-muted font-monospace cipher-cell">{{ m.value|cipher_preview }}</td>
               <td class="text-muted">{{ m.taken_at.strftime("%Y-%m-%d %H:%M") if m.taken_at else "" }}</td>
             </tr>
           {% endfor %}
           {% if not measurements %}
             <tr>
-              <td colspan="5" class="text-center text-muted py-4">Brak pomiarów. Uruchom `python seed_demo.py --reset`, aby wypełnić bazę przykładowymi danymi.</td>
+              <td colspan="5" class="text-center text-muted py-4">Brak pomiarow. Uruchom <code>python seed_demo.py --reset</code>, aby wczytac dane przykladowe.</td>
             </tr>
           {% endif %}
         </tbody>
       </table>
     </div>
-
-    <!-- opcjonalnie: info -->
-    <div class="text-muted small mt-2">
-      *W bazie nadal przechowujemy ciphertext, ale użytkownik wpisuje zwykłą liczbę. W tabeli pokazujemy skrót zaszyfrowanej wartości.
-    </div>
   </div>
-
 {% endblock %}

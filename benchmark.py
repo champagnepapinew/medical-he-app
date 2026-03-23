@@ -1,21 +1,25 @@
-import time
+import base64
 import csv
 import random
-import base64
+import time
 
 import tenseal as ts
+
 from app.he_server import add_ciphertexts
 from project_paths import resolve_secret_context_path
 
-# Load the same secret context the client uses; fallback supports legacy demos.
+
 SECRET_PATH = resolve_secret_context_path()
 if not SECRET_PATH.exists():
-    raise RuntimeError("Brak secret context — uruchom najpierw: python client/client.py keygen")
+    raise RuntimeError("Brak secret context - uruchom najpierw: python client/client.py keygen")
+
 _SECRET_CTX = ts.context_from(SECRET_PATH.read_bytes())
+
 
 def encrypt_fast(ctx, value: float) -> str:
     vec = ts.ckks_vector(ctx, [float(value)])
     return base64.b64encode(vec.serialize()).decode("utf-8")
+
 
 def decrypt_fast(ctx, ciphertext_b64: str) -> float:
     raw = base64.b64decode(ciphertext_b64.encode("utf-8"))
@@ -23,26 +27,22 @@ def decrypt_fast(ctx, ciphertext_b64: str) -> float:
     return float(vec.decrypt()[0])
 
 
-def run_once(n, seed=42):
+def run_once(n: int, seed: int = 42) -> dict[str, float | int | None]:
     random.seed(seed)
     values = [random.uniform(1, 100) for _ in range(n)]
 
-    # plaintext sum time
     t0 = time.perf_counter()
     plain_sum = sum(values)
     t_plain = (time.perf_counter() - t0) * 1000.0
 
-    # encrypt (client) using preloaded secret context
     t0 = time.perf_counter()
-    cts = [encrypt_fast(_SECRET_CTX, v) for v in values]
+    ciphertexts = [encrypt_fast(_SECRET_CTX, value) for value in values]
     t_enc = (time.perf_counter() - t0) * 1000.0
 
-    # HE sum (server-side function)
     t0 = time.perf_counter()
-    result_ct = add_ciphertexts(cts)
+    result_ct = add_ciphertexts(ciphertexts)
     t_he = (time.perf_counter() - t0) * 1000.0
 
-    # decrypt (client)
     t0 = time.perf_counter()
     dec = decrypt_fast(_SECRET_CTX, result_ct)
     t_dec = (time.perf_counter() - t0) * 1000.0
@@ -61,21 +61,22 @@ def run_once(n, seed=42):
     }
 
 
-def main():
+def main() -> None:
     ns = [10, 100, 500]
     results = []
     keys = ["n", "t_plain_ms", "t_enc_ms", "t_he_ms", "t_dec_ms", "plain_sum", "dec_sum", "error"]
+
     for n in ns:
         print(f"Running benchmark n={n}...")
-        res = run_once(n, seed=12345)
-        results.append(res)
-        print(res)
+        result = run_once(n, seed=12345)
+        results.append(result)
+        print(result)
 
-    with open("benchmark_results.csv", "w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=keys)
+    with open("benchmark_results.csv", "w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=keys)
         writer.writeheader()
-        for res in results:
-            writer.writerow({k: res.get(k) for k in keys})
+        for result in results:
+            writer.writerow({key: result.get(key) for key in keys})
 
     print("Wyniki zapisane do benchmark_results.csv")
 

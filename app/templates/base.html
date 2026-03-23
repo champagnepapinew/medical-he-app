@@ -12,18 +12,18 @@
   <body class="bg-soft">
     <div class="container-fluid">
       <div class="row min-vh-100">
-        <aside class="col-12 col-md-3 col-lg-2 p-0 border-end bg-white">
-          <div class="p-3">
-            <div class="d-flex align-items-center gap-2">
+        <aside class="col-12 col-md-3 col-lg-2 p-0 border-end bg-white sidebar-shell">
+          <div class="p-3 p-lg-4">
+            <div class="d-flex align-items-center gap-3">
               <div class="brand-badge">HE</div>
-              <div>
+              <div class="brand-copy">
                 <div class="fw-semibold small">Medical Data</div>
-                <div class="text-muted" style="font-size: 12px;">Homomorphic Encryption</div>
+                <div class="text-muted brand-subtitle">Homomorphic Encryption</div>
               </div>
             </div>
           </div>
 
-          <nav class="px-2 pb-3">
+          <nav class="px-2 pb-4">
             {% for item in nav %}
               <a class="nav-item d-block px-3 py-2 mb-2 rounded-3 text-decoration-none
                 {% if active == item.href %} nav-active {% else %} nav-inactive {% endif %}"
@@ -36,9 +36,14 @@
 
         <main class="col p-0">
           <header class="topbar border-bottom bg-white">
-            <div class="d-flex align-items-center justify-content-between px-3 px-md-4" style="height: 56px;">
-              <div class="text-muted small">Panel przetwarzania danych medycznych</div>
-              <a class="btn btn-medical btn-sm" href="/measurements">Nowy pomiar</a>
+            <div class="d-flex align-items-center justify-content-between gap-3 px-3 px-md-4 topbar-inner">
+              <div>
+                <div class="topbar-title">Medical HE App</div>
+              </div>
+              <div class="d-flex align-items-center gap-2 topbar-actions">
+                <a class="btn btn-outline-secondary btn-sm" href="/patients">Dodaj pacjenta</a>
+                <a class="btn btn-medical btn-sm" href="/measurements">Dodaj pomiar</a>
+              </div>
             </div>
           </header>
 

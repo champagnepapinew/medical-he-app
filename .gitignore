@@ -2,6 +2,7 @@
 __pycache__/
 *.pyc
 .venv/
+.vscode/
 app.db
 benchmark_results.csv
 benchmark_summary.csv
