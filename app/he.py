@@ -6,7 +6,8 @@ _CONTEXT: ts.Context | None = None
 
 def load_secret_context() -> ts.Context:
     """
-    Demo helper for local decryption. It reuses the same client-side secret context.
+    Pomocnicza funkcja demonstracyjna do lokalnego odszyfrowania.
+    Wykorzystuje ten sam kontekst prywatny co klient.
     """
     global _CONTEXT
     if _CONTEXT is not None:
@@ -15,7 +16,8 @@ def load_secret_context() -> ts.Context:
     secret_path = resolve_secret_context_path()
     if not secret_path.exists():
         raise RuntimeError(
-            "Brak secret context do demo odszyfrowania. Uruchom: python client/client.py keygen"
+            "Brak kontekstu prywatnego do demonstracyjnego odszyfrowania. "
+            "Uruchom: python client/client.py keygen"
         )
 
     _CONTEXT = ts.context_from(secret_path.read_bytes())
@@ -24,8 +26,9 @@ def load_secret_context() -> ts.Context:
 
 def encrypt_number_demo(value: float) -> str:
     """
-    Demo helper for automatic server-side encryption of numeric input.
-    In the target architecture, encryption should happen on the client side.
+    Pomocnicza funkcja demonstracyjna do automatycznego szyfrowania
+    wartości liczbowej po stronie serwera.
+    W architekturze docelowej szyfrowanie powinno odbywać się po stronie klienta.
     """
     ctx = load_secret_context()
     vec = ts.ckks_vector(ctx, [float(value)])

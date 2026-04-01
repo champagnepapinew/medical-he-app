@@ -1,26 +1,7 @@
 {% extends "base.html" %}
 {% block content %}
   <div class="page-head mb-4">
-    <h1 class="h4 fw-semibold mb-1">Panel glowny</h1>
-    <div class="text-muted small">Przeglad danych i gotowosci aplikacji.</div>
-  </div>
-
-  <div class="card card-soft bg-white p-4 mb-4">
-    <div class="row g-3 align-items-center">
-      <div class="col-12 col-xl-8">
-        <h2 class="h5 fw-semibold mb-2">Aplikacja demonstracyjna do bezpiecznego przetwarzania danych medycznych</h2>
-        <div class="text-muted small mb-0">
-          System pokazuje rejestr pacjentow, zapis pomiarow w postaci ciphertext oraz agregacje wykonywane bezposrednio na danych zaszyfrowanych.
-        </div>
-      </div>
-      <div class="col-12 col-xl-4">
-        <div class="simple-list">
-          <div class="simple-list-item">Rejestr pacjentow</div>
-          <div class="simple-list-item">Szyfrowanie pomiarow przed zapisem</div>
-          <div class="simple-list-item">Suma i srednia w modelu HE</div>
-        </div>
-      </div>
-    </div>
+    <h1 class="h4 fw-semibold mb-1">Panel główny</h1>
   </div>
 
   <div class="row g-3 mb-4">
@@ -34,47 +15,12 @@
     {% endfor %}
   </div>
 
-  <div class="row g-3">
-    <div class="col-12 col-xl-4">
-      <div class="card card-soft p-3 bg-white h-100">
-        <div class="fw-semibold small mb-3">Gotowosc systemu</div>
-
-        <div class="d-flex flex-wrap gap-2 mb-3">
-          <span class="status-chip {{ 'status-ok' if key_status.public_exists else 'status-missing' }}">
-            Publiczny kontekst: {{ "OK" if key_status.public_exists else "BRAK" }}
-          </span>
-          <span class="status-chip {{ 'status-ok' if key_status.secret_exists else 'status-missing' }}">
-            Klucz prywatny: {{ "OK" if key_status.secret_exists else "BRAK" }}
-          </span>
-        </div>
-
-        <div class="small text-muted mb-3">
-          Baza przechowuje ciphertext, a obliczenia w zakladce HE sa wykonywane na danych zaszyfrowanych.
-        </div>
-
-        <div class="command-grid">
-          <a class="text-decoration-none command-pill" href="/patients">Pacjenci</a>
-          <a class="text-decoration-none command-pill" href="/measurements">Pomiary</a>
-          <a class="text-decoration-none command-pill" href="/he">Agregacje HE</a>
-        </div>
-      </div>
-    </div>
-
-    <div class="col-12 col-xl-8">
-      <div class="card card-soft p-3 bg-white h-100">
-        <div class="fw-semibold small mb-2">Ostatnie zdarzenia</div>
-        <ul class="mt-2 mb-0 text-muted small event-list">
-          {% for e in events %}
-            <li class="mb-2">{{ e }}</li>
-          {% endfor %}
-        </ul>
-        <div class="fw-semibold small mt-4 mb-2">Najwazniejsze komendy</div>
-        <div class="command-grid">
-          {% for cmd in quickstart %}
-            <code class="command-pill">{{ cmd }}</code>
-          {% endfor %}
-        </div>
-      </div>
-    </div>
+  <div class="card card-soft p-3 bg-white">
+    <div class="fw-semibold small mb-2">Ostatnie zdarzenia</div>
+    <ul class="mt-2 mb-0 text-muted small event-list">
+      {% for e in events %}
+        <li class="mb-2">{{ e }}</li>
+      {% endfor %}
+    </ul>
   </div>
 {% endblock %}

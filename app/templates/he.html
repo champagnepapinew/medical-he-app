@@ -2,45 +2,19 @@
 {% block content %}
   <div class="page-head mb-4">
     <h1 class="h4 fw-semibold mb-1">Agregacje HE</h1>
-    <div class="text-muted small">Obliczenia sa wykonywane na danych zaszyfrowanych.</div>
   </div>
 
   {% if error %}
     <div class="alert alert-danger py-2" role="alert">{{ error }}</div>
   {% endif %}
 
-  <div class="card card-soft bg-white p-3 mb-3">
-    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
-      <div class="d-flex flex-wrap gap-2">
-        <span class="status-chip {{ 'status-ok' if key_status.public_exists else 'status-missing' }}">
-          Publiczny kontekst: {{ "OK" if key_status.public_exists else "BRAK" }}
-        </span>
-        <span class="status-chip {{ 'status-ok' if key_status.secret_exists else 'status-missing' }}">
-          Klucz prywatny: {{ "OK" if key_status.secret_exists else "BRAK" }}
-        </span>
-      </div>
-      <code class="command-pill compact-pill">.\.venv\Scripts\python.exe client\client.py keygen</code>
-    </div>
-    <div class="small text-muted mt-3">
-      Odszyfrowany wynik jest pokazany pomocniczo na potrzeby demonstracji.
-    </div>
-  </div>
-
   <div class="row g-3 mb-3">
     <div class="col-12">
       <div class="card card-soft bg-white p-3 p-lg-4">
-        <div class="section-note mb-4">
-          <div class="fw-semibold mb-1">Co pokazuje ten ekran</div>
-          <div class="text-muted small">
-            Suma i srednia pokazuja, ze system moze przetwarzac pomiary bez ujawniania ich tresci po stronie serwera.
-          </div>
-        </div>
-
         <div class="row g-3">
           <div class="col-12 col-xl-6">
             <div class="action-card">
               <div class="fw-semibold mb-1 text-center">Suma</div>
-              <div class="text-muted small text-center mb-3">Operacja dodawania wykonywana na ciphertext.</div>
               <form class="row g-2" method="post" action="/he/sum">
               <div class="col-12">
                 <select class="form-select" name="patient_id" required>
@@ -66,8 +40,7 @@
 
           <div class="col-12 col-xl-6">
             <div class="action-card action-card-primary">
-              <div class="fw-semibold mb-1 text-center">Srednia</div>
-              <div class="text-muted small text-center mb-3">Bardziej intuicyjny wynik do interpretacji medycznej.</div>
+              <div class="fw-semibold mb-1 text-center">Średnia</div>
               <form class="row g-2" method="post" action="/he/avg">
               <div class="col-12">
                 <select class="form-select" name="patient_id" required>
@@ -85,7 +58,7 @@
                 </select>
               </div>
               <div class="col-12 d-grid">
-                <button class="btn btn-medical action-button" type="submit">Policz srednia (HE)</button>
+                <button class="btn btn-medical action-button" type="submit">Policz średnią (HE)</button>
               </div>
             </form>
           </div>
@@ -118,15 +91,9 @@
       {% endif %}
 
       <details class="cipher-details mt-2">
-        <summary class="cipher-summary">Pokaz ciphertext wyniku</summary>
+        <summary class="cipher-summary">Pokaż ciphertext wyniku</summary>
         <div class="text-muted small mt-3 mb-1">Ciphertext wyniku (base64)</div>
         <textarea class="form-control cipher-output" rows="3" readonly>{{ result_ct }}</textarea>
-        <div class="text-muted small mt-3">
-          Odszyfrowanie lokalne:
-          <div class="mt-1">
-            <code>python client/client.py dec "&lt;Wklej_ciphertext&gt;"</code>
-          </div>
-        </div>
       </details>
 
       {% if demo_warning %}
@@ -137,7 +104,7 @@
 
       {% if result_plain is none %}
         <div class="alert alert-secondary py-2 mt-3 mb-0" role="alert">
-          Wynik liczbowy nie zostal pokazany w warstwie demo. To jest poprawne dla modelu, w ktorym odszyfrowanie pozostaje po stronie klienta.
+          Wynik liczbowy nie został pokazany w warstwie demo. To jest poprawne dla modelu, w którym odszyfrowanie pozostaje po stronie klienta.
         </div>
       {% endif %}
     </div>

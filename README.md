@@ -1,22 +1,22 @@
-# Medical HE App
+## Medical HE App
 
 Projekt demonstracyjny do pracy dyplomowej: aplikacja do przetwarzania danych medycznych z wykorzystaniem szyfrowania homomorficznego.
 
 ## Cel projektu
 
-Celem projektu jest pokazanie, ze dane medyczne moga byc:
+Celem projektu jest pokazanie, że dane medyczne mogą być:
 
 - zapisywane w bazie w postaci ciphertext,
-- agregowane bez odslaniania plaintextu po stronie serwera,
+- agregowane bez odsłaniania plaintextu po stronie serwera,
 - przetwarzane w modelu klient-serwer z wykorzystaniem szyfrowania homomorficznego.
 
 ## Zakres aplikacji
 
-- rejestr pacjentow,
-- dodawanie pomiarow medycznych,
+- rejestr pacjentów,
+- dodawanie pomiarów medycznych,
 - automatyczne szyfrowanie danych liczbowych przed zapisem,
-- przechowywanie wartosci jako ciphertext `base64`,
-- obliczanie sumy i sredniej dla zaszyfrowanych pomiarow,
+- przechowywanie wartości jako ciphertext `base64`,
+- obliczanie sumy i średniej dla zaszyfrowanych pomiarów,
 - prosty benchmark `plaintext vs HE`,
 - dane demonstracyjne i smoke test.
 
@@ -33,27 +33,73 @@ Celem projektu jest pokazanie, ze dane medyczne moga byc:
 
 - Python 3.11
 - `pip`
-- system zgodny z biblioteka `TenSEAL`
+- system zgodny z biblioteką `TenSEAL`
 
-Uwaga: projekt byl weryfikowany na Pythonie `3.11`. Na Pythonie `3.13` zaleznosci nie byly gotowe do uruchomienia.
+Uwaga: projekt był weryfikowany na Pythonie `3.11`. Na Pythonie `3.13` zależności nie były gotowe do uruchomienia.
 
 ## Uruchomienie
 
+### macOS / Linux
+
+1. Utwórz środowisko:
+
+```bash
+python3.11 -m venv .venv
+```
+
+2. Aktywuj środowisko:
+
+```bash
+source .venv/bin/activate
+```
+
+3. Zainstaluj zależności:
+
+```bash
+pip install -r requirements.txt
+```
+
+4. Wygeneruj klucze:
+
+```bash
+python client/client.py keygen
+```
+
+5. Wstaw dane demonstracyjne:
+
+```bash
+python seed_demo.py --reset
+```
+
+6. Opcjonalnie uruchom benchmark:
+
+```bash
+python run_benchmark_reps.py
+```
+
+7. Uruchom aplikację:
+
+```bash
+python -m uvicorn app.main:app --reload
+```
+
+
+
 ### Windows
 
-1. Utworz srodowisko:
+1. Utwórz środowisko:
 
 ```powershell
 py -3.11 -m venv .venv
 ```
 
-2. Aktywuj srodowisko:
+2. Aktywuj środowisko:
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
 ```
 
-3. Zainstaluj zaleznosci:
+3. Zainstaluj zależności:
 
 ```powershell
 pip install -r requirements.txt
@@ -77,7 +123,7 @@ pip install -r requirements.txt
 .\.venv\Scripts\python.exe run_benchmark_reps.py
 ```
 
-7. Uruchom aplikacje:
+7. Uruchom aplikację:
 
 ```powershell
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload
@@ -91,26 +137,28 @@ pip install -r requirements.txt
 
 ## Architektura demo a architektura docelowa
 
-Projekt prezentuje poprawny przeplyw dla operacji HE, ale aplikacja dziala w trybie demonstracyjnym:
+Projekt prezentuje poprawny przepływ dla operacji HE, ale aplikacja działa w trybie demonstracyjnym:
 
 - serwer przechowuje i agreguje ciphertext,
-- publiczny kontekst HE jest udostepniany backendowi,
-- klucz prywatny klienta powinien pozostawac poza repozytorium,
+- publiczny kontekst HE jest udostępniany backendowi,
+- klucz prywatny klienta powinien pozostawać poza repozytorium,
 - w aktualnym demo wpisana liczba jest szyfrowana automatycznie po stronie aplikacji,
-- opcjonalne odszyfrowanie wyniku po stronie serwera sluzy tylko do prezentacji lokalnej.
+- opcjonalne odszyfrowanie wyniku po stronie serwera służy tylko do prezentacji lokalnej.
 
 Docelowy wariant architektury:
 
-- szyfrowanie wejscia powinno byc wykonywane po stronie klienta,
-- serwer powinien operowac wylacznie na ciphertext,
-- odszyfrowanie wyniku powinno odbywac sie po stronie klienta.
+- szyfrowanie wejścia powinno być wykonywane po stronie klienta,
+- serwer powinien operować wyłącznie na ciphertext,
+- odszyfrowanie wyniku powinno odbywać się po stronie klienta.
 
 ## Klucze
 
 - publiczny kontekst HE: `client_keys/ctx_public.bin`
-- prywatny kontekst klienta: `C:\Users\<user>\.medical_he_client\ctx_secret.bin`
+- prywatny kontekst klienta:
+  `~/.medical_he_client/ctx_secret.bin` na `macOS/Linux`
+  `C:\Users\<user>\.medical_he_client\ctx_secret.bin` na `Windows`
 
-Aplikacja zachowuje zgodnosc wsteczna ze starszym ukladem, ale preferowany jest zapis klucza prywatnego poza repozytorium.
+Aplikacja zachowuje zgodność wsteczną ze starszym układem, ale preferowany jest zapis klucza prywatnego poza repozytorium.
 
 ## Szybki scenariusz do prezentacji
 
@@ -124,11 +172,11 @@ Aplikacja zachowuje zgodnosc wsteczna ze starszym ukladem, ale preferowany jest 
 
 ## Wynik weryfikacji
 
-Podczas lokalnej weryfikacji przechodzily:
+Podczas lokalnej weryfikacji przechodziły:
 
 - generowanie kluczy,
 - seed danych demo,
 - smoke test,
 - benchmark,
-- szyfrowanie i odszyfrowanie pojedynczej wartosci,
+- szyfrowanie i odszyfrowanie pojedynczej wartości,
 - suma HE dla wielu ciphertextow.

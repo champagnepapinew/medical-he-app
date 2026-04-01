@@ -2,6 +2,7 @@ import csv
 import statistics
 
 import benchmark
+from project_paths import BENCHMARK_SUMMARY_PATH
 
 
 def main() -> None:
@@ -50,13 +51,13 @@ def main() -> None:
         )
 
     keys = list(summary[0].keys())
-    with open("benchmark_summary.csv", "w", newline="", encoding="utf-8") as handle:
+    with BENCHMARK_SUMMARY_PATH.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=keys)
         writer.writeheader()
         for row in summary:
             writer.writerow(row)
 
-    print("Zapisano benchmark_summary.csv")
+    print(f"Zapisano {BENCHMARK_SUMMARY_PATH.name}")
     print("n,t_enc_mean_ms+/-std,t_he_mean_ms+/-std,t_dec_mean_ms+/-std,t_plain_mean_ms+/-std,error_mean")
     for row in summary:
         print(

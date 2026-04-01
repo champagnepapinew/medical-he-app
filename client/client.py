@@ -28,16 +28,17 @@ def generate_context():
     ctx.generate_galois_keys()
     ctx.generate_relin_keys()
 
-    # Secret key stays outside the project directory; the repo only needs the public context.
+    # Kontekst prywatny pozostaje poza katalogiem projektu.
+    # Repozytorium potrzebuje tylko kontekstu publicznego.
     SECRET_CTX_PATH.write_bytes(ctx.serialize(save_secret_key=True))
 
-    # Public context is shared with the backend for homomorphic evaluation.
+    # Kontekst publiczny jest współdzielony z backendem do obliczeń homomorficznych.
     ctx.make_context_public()
     PUBLIC_CTX_PATH.write_bytes(ctx.serialize())
 
     print("OK: wygenerowano konteksty HE.")
-    print(f"Public context: {PUBLIC_CTX_PATH}")
-    print(f"Secret context: {SECRET_CTX_PATH}")
+    print(f"Kontekst publiczny: {PUBLIC_CTX_PATH}")
+    print(f"Kontekst prywatny: {SECRET_CTX_PATH}")
     if LEGACY_SECRET_CTX_PATH.exists():
         print(
             "Uwaga: znaleziono stare ctx_secret.bin w katalogu projektu. "
@@ -48,15 +49,15 @@ def load_secret_context() -> ts.Context:
     secret_path = resolve_secret_context_path()
     if not secret_path.exists():
         raise RuntimeError(
-            "Brak secret context. Uruchom: python client/client.py keygen"
+            "Brak kontekstu prywatnego. Uruchom: python client/client.py keygen"
         )
     return ts.context_from(secret_path.read_bytes())
 
 
 def print_status():
     secret_path = resolve_secret_context_path()
-    print(f"Public context: {PUBLIC_CTX_PATH} [{'OK' if PUBLIC_CTX_PATH.exists() else 'BRAK'}]")
-    print(f"Secret context: {secret_path} [{'OK' if secret_path.exists() else 'BRAK'}]")
+    print(f"Kontekst publiczny: {PUBLIC_CTX_PATH} [{'OK' if PUBLIC_CTX_PATH.exists() else 'BRAK'}]")
+    print(f"Kontekst prywatny: {secret_path} [{'OK' if secret_path.exists() else 'BRAK'}]")
     if using_legacy_secret_path():
         print(
             "Uwaga: aplikacja używa starego położenia klucza prywatnego w katalogu projektu. "

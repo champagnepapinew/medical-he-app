@@ -2,7 +2,6 @@
 {% block content %}
   <div class="page-head mb-4">
     <h1 class="h4 fw-semibold mb-1">Pomiary</h1>
-    <div class="text-muted small">Pomiar jest szyfrowany przed zapisem i przechowywany jako ciphertext.</div>
   </div>
 
   {% if error %}
@@ -13,21 +12,8 @@
     <div class="alert alert-success py-2" role="alert">{{ success }}</div>
   {% endif %}
 
-  <div class="row g-3 align-items-start mb-3">
-    <div class="col-12 col-xl-6">
-      <div class="card card-soft bg-white p-3 p-lg-4 h-100 form-panel">
+  <div class="card card-soft bg-white p-3 p-lg-4 mb-3 form-panel">
         <h2 class="h5 fw-semibold mb-3">Dodaj pomiar</h2>
-        <div class="d-flex flex-wrap gap-2 mb-3">
-          <span class="status-chip {{ 'status-ok' if key_status.public_exists else 'status-missing' }}">
-            Publiczny kontekst: {{ "OK" if key_status.public_exists else "BRAK" }}
-          </span>
-          <span class="status-chip {{ 'status-ok' if key_status.secret_exists else 'status-missing' }}">
-            Klucz prywatny: {{ "OK" if key_status.secret_exists else "BRAK" }}
-          </span>
-        </div>
-        <div class="text-muted small mb-3">
-          W tej wersji demonstracyjnej aplikacja szyfruje wartosc automatycznie przed zapisem do bazy.
-        </div>
 
         <form class="row g-3" method="post" action="/measurements">
           <div class="col-12">
@@ -50,7 +36,7 @@
           </div>
 
           <div class="col-12 col-md-6">
-            <label class="form-label small text-muted mb-1">Wartosc</label>
+            <label class="form-label small text-muted mb-1">Wartość</label>
             <input class="form-control" type="number" step="0.01" name="value" required placeholder="Np. 98.5">
           </div>
 
@@ -63,39 +49,13 @@
             <button class="btn btn-medical action-button" type="submit">Zapisz pomiar</button>
           </div>
         </form>
-      </div>
-    </div>
-
-    <div class="col-12 col-xl-6">
-      <div class="card card-soft bg-white p-3 p-lg-4 h-100">
-        <div class="fw-semibold mb-2">Jak dziala zapis pomiaru</div>
-        <div class="text-muted small mb-3">Ten ekran pokazuje przejscie od wartosci jawnej do ciphertext.</div>
-
-        <div class="info-stack">
-          <div class="info-card">
-            <div class="fw-semibold small mb-1">1. Wprowadzenie wartosci</div>
-            <div class="text-muted small">Uzytkownik wpisuje pomiar medyczny w formularzu.</div>
-          </div>
-          <div class="info-card">
-            <div class="fw-semibold small mb-1">2. Szyfrowanie</div>
-            <div class="text-muted small">Aplikacja szyfruje liczbe przed zapisem.</div>
-          </div>
-          <div class="info-card">
-            <div class="fw-semibold small mb-1">3. Zapis do bazy</div>
-            <div class="text-muted small">W tabeli pomiarow przechowywany jest ciphertext zamiast plaintext.</div>
-          </div>
-        </div>
-      </div>
-    </div>
   </div>
 
   <div class="card card-soft bg-white p-3 p-lg-4">
     <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-2 mb-3">
       <div>
         <div class="fw-semibold">Ostatnie pomiary</div>
-        <div class="text-muted small">Liczba widocznych rekordow: {{ measurements|length }}</div>
       </div>
-      <div class="text-muted small">W bazie przechowywany jest ciphertext.</div>
     </div>
 
     <div class="table-responsive">
@@ -121,7 +81,7 @@
           {% endfor %}
           {% if not measurements %}
             <tr>
-              <td colspan="5" class="text-center text-muted py-4">Brak pomiarow. Uruchom <code>python seed_demo.py --reset</code>, aby wczytac dane przykladowe.</td>
+              <td colspan="5" class="text-center text-muted py-4">Brak pomiarów. Uruchom <code>python seed_demo.py --reset</code>, aby wczytać dane przykładowe.</td>
             </tr>
           {% endif %}
         </tbody>

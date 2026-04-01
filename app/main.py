@@ -1,6 +1,5 @@
 import csv
 from datetime import datetime
-from pathlib import Path
 from typing import Any, TypedDict
 
 from fastapi import Depends, FastAPI, Form, Request
@@ -12,21 +11,21 @@ from sqlalchemy.orm import Session, joinedload
 from app.db.database import Base, SessionLocal, engine
 from app.db.models import Measurement, Patient
 from app.he import decrypt_number_demo, encrypt_number_demo
-from app.he_server import add_ciphertexts
-from project_paths import PUBLIC_CTX_PATH, resolve_secret_context_path, using_legacy_secret_path
+from app.he_server import add_ciphertexts, average_ciphertexts
+from project_paths import APP_DIR, BENCHMARK_SUMMARY_PATH
 
 
 app = FastAPI(title="Aplikacja HE dla danych medycznych")
 
-app.mount("/static", StaticFiles(directory="app/static"), name="static")
-templates = Jinja2Templates(directory="app/templates")
+app.mount("/static", StaticFiles(directory=str(APP_DIR / "static")), name="static")
+templates = Jinja2Templates(directory=str(APP_DIR / "templates"))
 
 Base.metadata.create_all(bind=engine)
 
 MEASUREMENT_KINDS: dict[str, str] = {
     "glucose": "Glukoza",
-    "pressure_sys": "Cisnienie skurczowe",
-    "heart_rate": "Tetno",
+    "pressure_sys": "Ciśnienie skurczowe",
+    "heart_rate": "Tętno",
 }
 
 
@@ -58,11 +57,11 @@ templates.env.filters["kind_label"] = kind_label
 
 
 NAV: list[dict[str, str]] = [
-    {"href": "/", "label": "Panel glowny"},
+    {"href": "/", "label": "Panel główny"},
     {"href": "/patients", "label": "Pacjenci"},
     {"href": "/measurements", "label": "Pomiary"},
     {"href": "/he", "label": "Agregacje HE"},
-    {"href": "/benchmark", "label": "Wydajnosc"},
+    {"href": "/benchmark", "label": "Wydajność"},
 ]
 
 
@@ -74,18 +73,6 @@ def common_context(request: Request, active: str) -> dict[str, Any]:
         "app_name": "Aplikacja HE dla danych medycznych",
         "error": None,
         "success": None,
-    }
-
-
-def key_status() -> dict[str, str | bool]:
-    public_exists = PUBLIC_CTX_PATH.exists()
-    secret_path = resolve_secret_context_path()
-    secret_exists = secret_path.exists()
-    return {
-        "public_exists": public_exists,
-        "secret_exists": secret_exists,
-        "secret_path": str(secret_path),
-        "legacy_secret": using_legacy_secret_path(),
     }
 
 
@@ -108,9 +95,8 @@ def build_dashboard_stats(db: Session) -> list[DashboardStat]:
     measurement_count = db.query(Measurement).count()
     he_ops_count = 0
 
-    summary_path = Path("benchmark_summary.csv")
-    if summary_path.exists():
-        with summary_path.open(encoding="utf-8", newline="") as handle:
+    if BENCHMARK_SUMMARY_PATH.exists():
+        with BENCHMARK_SUMMARY_PATH.open(encoding="utf-8", newline="") as handle:
             he_ops_count = sum(1 for _ in csv.DictReader(handle))
 
     return [
@@ -133,22 +119,13 @@ def build_dashboard_events(db: Session) -> list[str]:
             f"Dodano pomiar {kind_label(measurement.kind)} dla pacjenta #{measurement.patient_id}."
         )
 
-    if Path("benchmark_summary.csv").exists():
-        events.append("Dostepne sa wyniki porownania wydajnosci HE i plaintext.")
+    if BENCHMARK_SUMMARY_PATH.exists():
+        events.append("Dostępne są wyniki porównania wydajności HE i plaintext.")
 
     if not events:
-        events.append("Brak danych startowych. Dodaj pacjentow i pomiary, aby rozpoczac demo.")
+        events.append("Brak danych startowych. Dodaj pacjentów i pomiary, aby rozpocząć demo.")
 
     return events
-
-
-def dashboard_quickstart() -> list[str]:
-    return [
-        ".\\.venv\\Scripts\\python.exe client\\client.py keygen",
-        ".\\.venv\\Scripts\\python.exe seed_demo.py --reset",
-        ".\\.venv\\Scripts\\python.exe run_benchmark_reps.py",
-        ".\\.venv\\Scripts\\python.exe -m uvicorn app.main:app --reload",
-    ]
 
 
 def benchmark_overview(rows: list[dict[str, str]]) -> list[dict[str, str]]:
@@ -156,14 +133,14 @@ def benchmark_overview(rows: list[dict[str, str]]) -> list[dict[str, str]]:
         return [
             {"label": "Scenariusze", "value": "0"},
             {"label": "Najmniejszy narzut", "value": "-"},
-            {"label": "Najwiekszy narzut", "value": "-"},
+            {"label": "Największy narzut", "value": "-"},
         ]
 
     ratios = [float(row["ratio"]) for row in rows]
     return [
         {"label": "Scenariusze", "value": str(len(rows))},
         {"label": "Najmniejszy narzut", "value": f"x{min(ratios):.0f}"},
-        {"label": "Najwiekszy narzut", "value": f"x{max(ratios):.0f}"},
+        {"label": "Największy narzut", "value": f"x{max(ratios):.0f}"},
     ]
 
 
@@ -190,8 +167,6 @@ def dashboard(request: Request, db: Session = Depends(get_db)):
         {
             "stats": build_dashboard_stats(db),
             "events": build_dashboard_events(db),
-            "key_status": key_status(),
-            "quickstart": dashboard_quickstart(),
         }
     )
     return templates.TemplateResponse("dashboard.html", ctx)
@@ -202,7 +177,7 @@ def patients(request: Request, db: Session = Depends(get_db)):
     ctx = common_context(request, active="/patients")
     ctx["patients"] = db.query(Patient).order_by(Patient.id.desc()).all()
     if request.query_params.get("created") == "1":
-        ctx["success"] = "Pacjent zostal dodany."
+        ctx["success"] = "Pacjent został dodany."
     return templates.TemplateResponse("patients.html", ctx)
 
 
@@ -218,7 +193,7 @@ def patients_create(
 
     clean_name = name.strip()
     if len(clean_name) < 2:
-        ctx["error"] = "Imie i nazwisko musi miec co najmniej 2 znaki."
+        ctx["error"] = "Imię i nazwisko musi mieć co najmniej 2 znaki."
         return templates.TemplateResponse("patients.html", ctx, status_code=400)
 
     patient = Patient(name=clean_name, note=(note.strip() or None))
@@ -233,9 +208,8 @@ def measurements(request: Request, db: Session = Depends(get_db)):
     ctx["patients"] = load_patients(db)
     ctx["measurements"] = load_measurements(db)
     ctx["measurement_kinds"] = MEASUREMENT_KINDS
-    ctx["key_status"] = key_status()
     if request.query_params.get("created") == "1":
-        ctx["success"] = "Pomiar zostal zapisany."
+        ctx["success"] = "Pomiar został zapisany."
     return templates.TemplateResponse("measurements.html", ctx)
 
 
@@ -252,14 +226,13 @@ def measurements_create(
     ctx["patients"] = load_patients(db)
     ctx["measurements"] = load_measurements(db)
     ctx["measurement_kinds"] = MEASUREMENT_KINDS
-    ctx["key_status"] = key_status()
 
     if db.get(Patient, patient_id) is None:
         ctx["error"] = "Wybrany pacjent nie istnieje."
         return templates.TemplateResponse("measurements.html", ctx, status_code=400)
 
     if kind not in MEASUREMENT_KINDS:
-        ctx["error"] = "Wybrano nieobslugiwany typ pomiaru."
+        ctx["error"] = "Wybrano nieobsługiwany typ pomiaru."
         return templates.TemplateResponse("measurements.html", ctx, status_code=400)
 
     dt = None
@@ -267,20 +240,20 @@ def measurements_create(
         try:
             dt = datetime.fromisoformat(taken_at)
         except ValueError:
-            ctx["error"] = "Nieprawidlowy format daty pomiaru."
+            ctx["error"] = "Nieprawidłowy format daty pomiaru."
             return templates.TemplateResponse("measurements.html", ctx, status_code=400)
 
     numeric_value_raw = value.strip().replace(",", ".")
     try:
         numeric_value = float(numeric_value_raw)
     except ValueError:
-        ctx["error"] = "Wartosc pomiaru musi byc poprawna liczba, np. 98 lub 98.5."
+        ctx["error"] = "Wartość pomiaru musi być poprawną liczbą, np. 98 lub 98.5."
         return templates.TemplateResponse("measurements.html", ctx, status_code=400)
 
     try:
         encrypted_value = encrypt_number_demo(numeric_value)
     except Exception as exc:
-        ctx["error"] = f"Nie udalo sie zaszyfrowac pomiaru: {exc}"
+        ctx["error"] = f"Nie udało się zaszyfrować pomiaru: {exc}"
         return templates.TemplateResponse("measurements.html", ctx, status_code=500)
 
     measurement = Measurement(
@@ -299,7 +272,6 @@ def he(request: Request, db: Session = Depends(get_db)):
     ctx = common_context(request, active="/he")
     ctx["patients"] = load_patients(db)
     ctx["result_title"] = None
-    ctx["key_status"] = key_status()
     ctx["measurement_kinds"] = MEASUREMENT_KINDS
     return templates.TemplateResponse("he.html", ctx)
 
@@ -307,11 +279,10 @@ def he(request: Request, db: Session = Depends(get_db)):
 @app.get("/benchmark", response_class=HTMLResponse)
 def benchmark(request: Request):
     ctx = common_context(request, active="/benchmark")
-    summary_path = Path("benchmark_summary.csv")
     bench: list[dict[str, str]] = []
 
-    if summary_path.exists():
-        with summary_path.open(encoding="utf-8", newline="") as handle:
+    if BENCHMARK_SUMMARY_PATH.exists():
+        with BENCHMARK_SUMMARY_PATH.open(encoding="utf-8", newline="") as handle:
             for row in csv.DictReader(handle):
                 n = int(row["n"])
                 plain_ms = float(row["t_plain_mean_ms"])
@@ -334,9 +305,8 @@ def benchmark(request: Request):
 
     ctx["bench"] = bench
     ctx["benchmark_overview"] = benchmark_overview(bench)
-    ctx["benchmark_command"] = ".\\.venv\\Scripts\\python.exe run_benchmark_reps.py"
     if not bench:
-        ctx["error"] = "Brak wynikow benchmarku. Uruchom najpierw skrypt benchmarku."
+        ctx["error"] = "Brak wyników benchmarku. Uruchom najpierw skrypt benchmarku."
 
     return templates.TemplateResponse("benchmark.html", ctx)
 
@@ -350,7 +320,6 @@ def he_sum(
 ):
     ctx = common_context(request, active="/he")
     ctx["patients"] = load_patients(db)
-    ctx["key_status"] = key_status()
     ctx["measurement_kinds"] = MEASUREMENT_KINDS
 
     rows = (
@@ -361,14 +330,14 @@ def he_sum(
     )
     ciphertexts = [row.value for row in rows]
     if not ciphertexts:
-        ctx["error"] = "Brak pomiarow dla wybranego pacjenta i typu danych."
+        ctx["error"] = "Brak pomiarów dla wybranego pacjenta i typu danych."
         ctx["result_title"] = None
         return templates.TemplateResponse("he.html", ctx, status_code=400)
 
     try:
         result_ct = add_ciphertexts(ciphertexts)
     except Exception as exc:
-        ctx["error"] = f"Nie udalo sie wykonac agregacji HE: {exc}"
+        ctx["error"] = f"Nie udało się wykonać agregacji HE: {exc}"
         ctx["result_title"] = None
         return templates.TemplateResponse("he.html", ctx, status_code=500)
 
@@ -380,8 +349,8 @@ def he_sum(
 
     if result_plain is not None and not is_plausible_demo_value(kind, result_plain, len(ciphertexts), "sum"):
         ctx["demo_warning"] = (
-            "Wynik demo po odszyfrowaniu wyglada na niespojny z typem pomiaru. "
-            "Najczestsza przyczyna to dane zapisane innym zestawem kluczy. "
+            "Wynik demo po odszyfrowaniu wygląda na niespójny z typem pomiaru. "
+            "Najczęstsza przyczyna to dane zapisane innym zestawem kluczy. "
             "Wygeneruj klucze ponownie i uruchom: python seed_demo.py --reset."
         )
         result_plain = None
@@ -404,7 +373,6 @@ def he_avg(
 ):
     ctx = common_context(request, active="/he")
     ctx["patients"] = load_patients(db)
-    ctx["key_status"] = key_status()
     ctx["measurement_kinds"] = MEASUREMENT_KINDS
 
     rows = (
@@ -415,33 +383,32 @@ def he_avg(
     )
     ciphertexts = [row.value for row in rows]
     if not ciphertexts:
-        ctx["error"] = "Brak pomiarow dla wybranego pacjenta i typu danych."
+        ctx["error"] = "Brak pomiarów dla wybranego pacjenta i typu danych."
         ctx["result_title"] = None
         return templates.TemplateResponse("he.html", ctx, status_code=400)
 
     try:
-        result_ct = add_ciphertexts(ciphertexts)
+        result_ct = average_ciphertexts(ciphertexts)
     except Exception as exc:
-        ctx["error"] = f"Nie udalo sie wykonac agregacji HE: {exc}"
+        ctx["error"] = f"Nie udało się wykonać agregacji HE: {exc}"
         ctx["result_title"] = None
         return templates.TemplateResponse("he.html", ctx, status_code=500)
 
-    total = None
+    avg = None
     try:
-        total = decrypt_number_demo(result_ct)
+        avg = decrypt_number_demo(result_ct)
     except Exception:
-        total = None
-    avg = (total / len(ciphertexts)) if total is not None else None
+        avg = None
 
     if avg is not None and not is_plausible_demo_value(kind, avg, len(ciphertexts), "avg"):
         ctx["demo_warning"] = (
-            "Wynik demo po odszyfrowaniu wyglada na niespojny z typem pomiaru. "
-            "Najczestsza przyczyna to dane zapisane innym zestawem kluczy. "
+            "Wynik demo po odszyfrowaniu wygląda na niespójny z typem pomiaru. "
+            "Najczęstsza przyczyna to dane zapisane innym zestawem kluczy. "
             "Wygeneruj klucze ponownie i uruchom: python seed_demo.py --reset."
         )
         avg = None
 
-    ctx["result_title"] = "Srednia (HE)"
+    ctx["result_title"] = "Średnia (HE)"
     ctx["result_plain"] = avg
     ctx["result_ct"] = result_ct
     ctx["count"] = len(ciphertexts)

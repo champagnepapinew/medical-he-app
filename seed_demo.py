@@ -54,7 +54,7 @@ def seed_demo(reset: bool) -> None:
             db.commit()
 
         if db.query(Patient).count() > 0:
-            print("Baza nie jest pusta. Uzyj --reset, jesli chcesz nadpisac dane demo.")
+            print("Baza nie jest pusta. Użyj --reset, jeśli chcesz nadpisać dane demo.")
             return
 
         now = datetime.utcnow()
@@ -76,7 +76,7 @@ def seed_demo(reset: bool) -> None:
                     db.add(measurement)
 
         db.commit()
-        print("Dane demo zostaly zapisane do bazy.")
+        print("Dane demo zostały zapisane do bazy.")
         print(f"Pacjenci: {db.query(Patient).count()}")
         print(f"Pomiary: {db.query(Measurement).count()}")
     finally:
@@ -84,11 +84,11 @@ def seed_demo(reset: bool) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Seed demo medical data")
+    parser = argparse.ArgumentParser(description="Wstawianie demonstracyjnych danych medycznych")
     parser.add_argument(
         "--reset",
         action="store_true",
-        help="Wyczysc istniejace rekordy i wstaw pelny zestaw danych demo.",
+        help="Wyczyść istniejące rekordy i wstaw pełny zestaw danych demo.",
     )
     args = parser.parse_args()
     seed_demo(reset=args.reset)

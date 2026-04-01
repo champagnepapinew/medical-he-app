@@ -15,7 +15,8 @@ def load_public_context() -> ts.Context:
 
     if not PUBLIC_CTX_PATH.exists():
         raise RuntimeError(
-            "Brak client_keys/ctx_public.bin. Najpierw uruchom: python client/client.py keygen"
+            "Brak pliku client_keys/ctx_public.bin. "
+            "Najpierw uruchom: python client/client.py keygen"
         )
 
     _CTX = ts.context_from(PUBLIC_CTX_PATH.read_bytes())

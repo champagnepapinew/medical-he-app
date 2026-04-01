@@ -1,8 +1,7 @@
 {% extends "base.html" %}
 {% block content %}
   <div class="page-head mb-4">
-    <h1 class="h4 fw-semibold mb-1">Porownanie wydajnosci</h1>
-    <div class="text-muted small">Porownanie kosztu przetwarzania HE i danych jawnych.</div>
+    <h1 class="h4 fw-semibold mb-1">Porównanie wydajności</h1>
   </div>
 
   {% if error %}
@@ -20,30 +19,13 @@
     {% endfor %}
   </div>
 
-  <div class="card card-soft bg-white p-3 mb-3">
-    <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3">
-      <div>
-        <div class="fw-semibold mb-1">Uruchom ponownie benchmark</div>
-        <div class="text-muted small">Wyniki pozwalaja porownac koszt przetwarzania jawnego i homomorficznego.</div>
-      </div>
-      <code class="command-pill compact-pill">{{ benchmark_command }}</code>
-    </div>
-  </div>
-
-  <div class="card card-soft bg-white p-3 mb-3">
-    <div class="fw-semibold mb-1">Jak interpretowac te wyniki</div>
-    <div class="text-muted small">
-      Benchmark pokazuje glowny kompromis tej technologii: przetwarzanie zaszyfrowanych danych daje wieksza prywatnosc, ale zwieksza koszt obliczeniowy w porownaniu z operacjami na plaintext.
-    </div>
-  </div>
-
   <div class="card card-soft bg-white p-3 p-lg-4">
     <div class="fw-semibold small mb-3">Wyniki szczegolowe</div>
     <div class="table-responsive">
       <table class="table align-middle mb-0">
         <thead>
           <tr class="text-muted small">
-            <th>Liczba pomiarow</th><th>Suma plaintext (ms)</th><th>Szyfrowanie (ms)</th><th>Suma HE (ms)</th><th>Odszyfrowanie (ms)</th><th>Blad sredni</th><th>Narzut HE/plaintext</th>
+            <th>Liczba pomiarów</th><th>Suma plaintext (ms)</th><th>Szyfrowanie (ms)</th><th>Suma HE (ms)</th><th>Odszyfrowanie (ms)</th><th>Błąd średni</th><th>Narzut HE/plaintext</th>
           </tr>
         </thead>
         <tbody>
