@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="page-head mb-4">
+    <h1 class="h4 fw-semibold mb-1">Panel główny</h1>
+  </div>
+
+  <div class="row g-3 mb-4">
+    {% for s in stats %}
+      <div class="col-12 col-md-4">
+        <div class="card card-soft stat-card bg-white p-3">
+          <div class="text-muted small">{{ s.label }}</div>
+          <div class="fs-3 fw-semibold mt-1">{{ s.value }}</div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <div class="card card-soft p-3 bg-white">
+    <div class="fw-semibold small mb-2">Ostatnie zdarzenia</div>
+    <ul class="mt-2 mb-0 text-muted small event-list">
+      {% for e in events %}
+        <li class="mb-2">{{ e }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+{% endblock %}

@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="page-head mb-4">
+    <h1 class="h4 fw-semibold mb-1">Pomiary</h1>
+  </div>
+
+  {% if error %}
+    <div class="alert alert-danger py-2" role="alert">{{ error }}</div>
+  {% endif %}
+
+  {% if success %}
+    <div class="alert alert-success py-2" role="alert">{{ success }}</div>
+  {% endif %}
+
+  <div class="card card-soft bg-white p-3 p-lg-4 mb-3 form-panel">
+        <h2 class="h5 fw-semibold mb-3">Dodaj pomiar</h2>
+
+        <form class="row g-3" method="post" action="/measurements">
+          <div class="col-12">
+            <label class="form-label small text-muted mb-1">Pacjent</label>
+            <select class="form-select" name="patient_id" required>
+              <option value="" selected disabled>Wybierz pacjenta</option>
+              {% for p in patients %}
+                <option value="{{ p.id }}">#{{ p.id }} - {{ p.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="col-12 col-md-6">
+            <label class="form-label small text-muted mb-1">Typ pomiaru</label>
+            <select class="form-select" name="kind" required>
+              {% for kind_value, kind_name in measurement_kinds.items() %}
+                <option value="{{ kind_value }}">{{ kind_name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="col-12 col-md-6">
+            <label class="form-label small text-muted mb-1">Wartość</label>
+            <input class="form-control" type="number" step="0.01" name="value" required placeholder="Np. 98.5">
+          </div>
+
+          <div class="col-12">
+            <label class="form-label small text-muted mb-1">Data pomiaru</label>
+            <input class="form-control" type="datetime-local" name="taken_at">
+          </div>
+
+          <div class="col-12 d-grid">
+            <button class="btn btn-medical action-button" type="submit">Zapisz pomiar</button>
+          </div>
+        </form>
+  </div>
+
+  <div class="card card-soft bg-white p-3 p-lg-4">
+    <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-2 mb-3">
+      <div>
+        <div class="fw-semibold">Ostatnie pomiary</div>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead>
+          <tr class="text-muted small">
+            <th style="width:90px;">ID</th>
+            <th style="width:220px;">Pacjent</th>
+            <th style="width:180px;">Typ</th>
+            <th>Ciphertext</th>
+            <th style="width:220px;">Data</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for m in measurements %}
+            <tr>
+              <td class="text-muted">#{{ m.patient_id }}</td>
+              <td class="fw-semibold">{{ m.patient.name if m.patient else "Nieznany pacjent" }}</td>
+              <td class="fw-semibold">{{ m.kind|kind_label }}</td>
+              <td class="text-muted font-monospace cipher-cell">{{ m.value|cipher_preview }}</td>
+              <td class="text-muted">{{ m.taken_at.strftime("%Y-%m-%d %H:%M") if m.taken_at else "" }}</td>
+            </tr>
+          {% endfor %}
+          {% if not measurements %}
+            <tr>
+              <td colspan="5" class="text-center text-muted py-4">Brak pomiarów. Uruchom <code>python seed_demo.py --reset</code>, aby wczytać dane przykładowe.</td>
+            </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}
